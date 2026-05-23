@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameForge — Генератор концептов игр</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #111118;
+            --bg-card: rgba(20, 20, 35, 0.8);
+            --bg-card-hover: rgba(30, 30, 50, 0.9);
+            --border: rgba(255, 255, 255, 0.06);
+            --border-active: rgba(139, 92, 246, 0.5);
+            --text-primary: #f1f1f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent: #8b5cf6;
+            --accent-light: #a78bfa;
+            --accent-glow: rgba(139, 92, 246, 0.3);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.3);
+            --warning: #f59e0b;
+            --blue: #3b82f6;
+            --pink: #ec4899;
+            --cyan: #06b6d4;
+            --orange: #f97316;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            width: 600px;
+            height: 600px;
+            background: var(--accent);
+            top: -200px;
+            right: -200px;
+        }
+
+        body::after {
+            width: 500px;
+            height: 500px;
+            background: var(--cyan);
+            bottom: -200px;
+            left: -200px;
+        }
+
+        .app {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-light) 50%, var(--cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .version-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: var(--accent-light);
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(20px);
+            transition: border-color 0.3s;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .card-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--accent-glow);
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .slider-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent-light);
+            min-width: 30px;
+            text-align: center;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            border-color: var(--accent);
+        }
+
+        select option {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .btn-generate {
+            display: block;
+            width: 100%;
+            padding: 18px 32px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent) 0%, #7c3aed 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px var(--accent-glow);
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .btn-generate::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-generate:hover::before {
+            left: 100%;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .generating {
+            position: relative;
+        }
+
+        .generating::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--cyan));
+            border-radius: 0 0 12px 12px;
+            animation: loadBar 1.5s ease-in-out infinite;
+        }
+
+        @keyframes loadBar {
+            0% { width: 0%; left: 0; }
+            50% { width: 60%; left: 20%; }
+            100% { width: 0%; left: 100%; }
+        }
+
+        #result-section {
+            display: none;
+        }
+
+        #result-section.visible {
+            display: block;
+            animation: fadeSlideIn 0.5s ease-out;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .selections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .selection-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: popIn 0.3s ease-out backwards;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .selection-item .icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .selection-item .icon.genre { background: rgba(236, 72, 153, 0.15); color: var(--pink); }
+        .selection-item .icon.style { background: rgba(6, 182, 212, 0.15); color: var(--cyan); }
+        .selection-item .icon.mechanic { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .selection-item .icon.loop { background: rgba(236, 72, 153, 0.15); color: var(--pink); }
+        .selection-item .icon.audience { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .selection-item .icon.mood { background: rgba(139, 92, 246, 0.15); color: var(--accent-light); }
+        .selection-item .icon.palette { background: rgba(59, 130, 246, 0.15); color: var(--blue); }
+        .selection-item .icon.audio { background: rgba(249, 115, 22, 0.15); color: var(--orange); }
+
+        .selection-item .info {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .selection-item .label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .selection-item .value {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .prompt-output {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.78rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 600px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .prompt-output::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .prompt-output::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .prompt-output::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .prompt-output .section-header {
+            color: var(--accent-light);
+            font-weight: 700;
+        }
+
+        .prompt-output .highlight {
+            color: var(--cyan);
+        }
+
+        .prompt-output .mechanic-tag {
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 12px 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+        }
+
+        .btn-action:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-action.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .btn-action.primary:hover {
+            background: var(--accent-light);
+            border-color: var(--accent-light);
+        }
+
+        .btn-action.success {
+            background: var(--success);
+            border-color: var(--success);
+            color: #fff;
+        }
+
+        .history-panel {
+            margin-top: 30px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--accent);
+        }
+
+        .history-item .summary {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .history-item .summary strong {
+            color: var(--text-primary);
+        }
+
+        .history-item .time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .selections-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <h1>GameForge</h1>
+            <p>Генератор детальных концептов игр с техническими спецификациями</p>
+            <span class="version-badge">v2.1 — Game Design Edition</span>
+        </header>
+
+        <div class="card">
+            <div class="card-title">Настройки генерации</div>
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label>Количество механик</label>
+                    <div class="slider-wrapper">
+                        <input type="range" id="mechanic-count" min="1" max="12" value="4">
+                        <span class="slider-value" id="mechanic-count-val">4</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Уровень детализации</label>
+                    <select id="detail-level">
+                        <option value="basic">Базовый (концепт)</option>
+                        <option value="standard" selected>Стандартный (ТЗ)</option>
+                        <option value="detailed">Детальный (диздок)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Стиль промпта</label>
+                    <select id="prompt-style">
+                        <option value="instruction">Инструкция (для AI)</option>
+                        <option value="document">Документ (для команды)</option>
+                        <option value="pitch">Питч (для инвестора)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Случайность</label>
+                    <select id="randomness">
+                        <option value="full">Полная случайность</option>
+                        <option value="balanced">Сбалансированная (совместимые)</option>
+                        <option value="experimental">Экспериментальная (контрастная)</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-generate" id="btn-generate">⚡ Сгенерировать концепт</button>
+        </div>
+
+        <div id="result-section">
+            <div class="card">
+                <div class="card-title">Выбранные параметры</div>
+                <div class="selections-grid" id="selections-grid"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Готовый промпт</div>
+                <div class="prompt-output" id="prompt-output"></div>
+                <div class="action-buttons">
+                    <button class="btn-action primary" id="btn-copy">📋 Копировать</button>
+                    <button class="btn-action" id="btn-download">💾 Скачать .txt</button>
+                    <button class="btn-action" id="btn-reroll">🎲 Перегенерировать</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card history-panel" id="history-panel">
+            <div class="card-title">История генераций</div>
+            <div id="history-list">
+                <p style="color: var(--text-muted); font-size: 0.8rem;">Здесь появятся ваши предыдущие генерации</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // DATA (game design focused)
+        // ============================================
+
+        const GENRES = [
+            'Платформер', 'Шутер от первого лица', 'Шутер от третьего лица', 'RPG', 'Action-RPG',
+            'Рогалик (Roguelike)', 'Рогалик (Roguelite)', 'Метроидвания', 'Battle Royale', 'Bullet Hell',
+            'Tower Defense', 'RTS (Стратегия в реальном времени)', 'Пошаговая стратегия', '4X-стратегия',
+            'Гонки аркадные', 'Гонки симуляционные', 'Файтинг', 'Головоломка', 'Ритм-игра',
+            'Survival', 'Песочница (Sandbox)', 'Симулятор', 'Визуальная новелла',
+            'Хоррор (survival horror)', 'Хоррор (психологический)', 'Автобаттлер', 'Dungeon Crawler',
+            'Кликер/Idle', 'Карточная игра (TCG)', 'Спортивная игра', 'Аркада', 'Immersive Sim',
+            'Tactical Shooter', 'MOBA', 'Soulslike', 'Musou (Hack & Slash)', 'Party Game',
+            'Stealth Action', 'Open World Action', 'Walking Simulator', 'Hidden Object',
+            'Match-3/Паззл', 'Градостроительный симулятор', 'Ферма-симулятор', 'Dating Sim',
+            'Text Adventure', 'Bullet Heaven / Reverse Bullet Hell', 'Extraction Shooter',
+            'Looter Shooter', 'Creature Collector', 'Deck-building Roguelike'
+        ];
+
+        const MECHANICS = [
+            'Перемотка времени', 'Замедление времени (Bullet Time)', 'Телепортация', 'Порталы (связанные точки)',
+            'Параллельные измерения (переключение между мирами)', 'Петля времени (день сурка)',
+            'Смена гравитации (ходить по стенам/потолку)', 'Сжатие/расширение пространства',
+            'Стазис-поле (заморозка объектов)', 'Управление временем (ускорение/замедление зон)',
+            'Смена формы (трансформация)', 'Двойной/тройной прыжок', 'Дэш/рывок', 'Крюк-кошка (grapple hook)',
+            'Полёт', 'Невидимость', 'Клонирование персонажа', 'Переключение между персонажами',
+            'Размер персонажа меняется', 'Паркур-движение', 'Превращение в предметы/врагов',
+            'Разделение тела на части', 'Управление телом отдельно от сознания',
+            'Комбо-система (chaining)', 'Парирование (perfect parry)', 'Отражение снарядов',
+            'Перегрев оружия (overheat)', 'Вампиризм (лечение уроном)', 'Дружественный огонь',
+            'Снаряды рикошетят', 'Урон по площади (AoE)', 'Призыв миньонов',
+            'Одно попадание — смерть (One-Hit Kill)', 'Контр-атаки', 'Добивания (finishers)',
+            'Элементальные взаимодействия (огонь+вода=пар)', 'Система stance/стойки',
+            'Морфинг оружия (превращение)', 'Связывание врагов', 'Stealth kills',
+            'Строительство базы', 'Крафт предметов из ресурсов', 'Разрушаемое окружение',
+            'Террейн-деформация', 'Процедурная генерация уровней', 'Размещение ловушек',
+            'Строительство мостов/путей', 'Модификация транспорта', 'Декорирование пространства',
+            'Стелс (прятаться в тенях)', 'Маскировка (переодевание)', 'Взлом систем (hacking)',
+            'Торговля', 'Дипломатия и переговоры', 'Обман NPC (bluff)',
+            'Репутация влияет на геймплей', 'Перехват вражеских коммуникаций',
+            'Система допросов', 'Социальная инженерия', 'Аудитория/фанаты как ресурс',
+            'Смена погоды влияет на геймплей', 'Цикл день/ночь', 'Подводные уровни',
+            'Невесомость (нулевая гравитация)', 'Туман войны', 'Свет и тьма как механика',
+            'Процедурные катастрофы (землетрясения, наводнения)', 'Сезоны меняют мир',
+            'Интерактивное окружение (всё можно использовать)', 'Физика разрушений',
+            'Динамическая экосистема', 'Миграция NPC/существ',
+            'Permadeath (перманентная смерть)', 'New Game+', 'Мета-прогрессия между забегами',
+            'Случайные мутаторы/модификаторы', 'Выбор между бонусами (pick-one)',
+            'Жертвовать здоровьем ради силы', 'Обмен способностями с врагами',
+            'Таймер на уровень', 'Система ставок (wager)', 'Асимметричная информация',
+            'Управление удачей (luck manipulation)', 'Четвёртая стена (мета-нарратив)',
+            'Дерево навыков (skill tree)', 'Система уровней', 'Апгрейды оружия',
+            'Разблокируемые способности', 'Случайный лут (RNG)', 'Экипировка с сет-бонусами',
+            'Мутации персонажа', 'Эволюция через опыт', 'Трансмогрификация (смена внешности)',
+            'Престиж-система (сброс за бонусы)', 'Наследие (наследники/преемники)',
+            'Wall-running (бег по стенам)', 'Скольжение (slide)', 'Верёвочные качели',
+            'Магнит-притяжение', 'Катапульта/пушка', 'Рельсовое движение (grinding)',
+            'Плавание с управлением плавучестью', 'Прыжок от стен (wall-jump)',
+            'Транспортные средства (езда/полёт)', 'Скалолазание', 'Zip-line',
+            'Teleport-dash', 'Ground-pound', 'Dash через стены',
+            'Система маны/энергии', 'Патроны ограничены', 'Голод/жажда', 'Кислород ограничен',
+            'Валюта — время жизни', 'Энергия для способностей', 'Сбор ресурсов из мира',
+            'Экономика спрос/предложение', 'Ограниченный инвентарь', 'Разложение предметов',
+            'Душа/XP как валюта (с риском потери)', 'Крафт из тел врагов',
+            'Компаньон-NPC (помощник)', 'Враги учатся на действиях игрока',
+            'Нейтральные существа (можно приручить)', 'Союзники-предатели',
+            'NPC с расписанием (распорядок дня)', 'Босс адаптируется к тактике',
+            'Фауна экосистемы', 'Система Nemesis (враги помнят обиды)',
+            'Динамические альянсы фракций', 'Привидения предыдущих попыток',
+            'Физика верёвок', 'Физика жидкостей', 'Цепные реакции', 'Магнетизм',
+            'Лазерные отражения (зеркала)', 'Электрические цепи', 'Баланс веса',
+            'Гравитационные аномалии', 'Звуковые волны как оружие/инструмент',
+            'Температурные взаимодействия', 'Химические реакции', 'Гидравлика/давление',
+            'Оптические иллюзии как геймплей', 'Невозможная геометрия',
+            'Управление толпой', 'Мораль влияет на концовку', 'Случайные события',
+            'Мульти-концовки', 'Ветвящийся диалог', 'Ненадёжный рассказчик',
+            'Экологическое повествование (environmental storytelling)', 'Записки/аудиологи',
+            'Система расследования (детектив)', 'Генерируемые квесты',
+            'Управление транспортом', 'Захват территорий', 'Фоторежим как механика',
+            'Замедление при уклонении', 'Рисование/черчение для создания объектов',
+            'Голосовое управление', 'Кооператив с разделением экрана',
+            'Асимметричный мультиплеер (1 vs Many)', 'Контроль толпы (RTS-like)',
+            'Система еды/баффов', 'Питомцы/маунты', 'Рыбалка как мини-игра',
+            'Карточная система (колоды способностей)', 'Слоты модификаторов',
+            'Система усталости/отдыха', 'Ограниченная видимость (fog of war)',
+            'Смена камеры (от 1-го/3-го лица)', 'Механика одержимости (вселение в тела)',
+            'Тёмная сторона персонажа (риск/награда)', 'Перемещение сознания'
+        ];
+
+        const STYLES = [
+            'Киберпанк', 'Стимпанк', 'Дизельпанк', 'Солярпанк', 'Средневековое фэнтези',
+            'Тёмное фэнтези', 'Высокое фэнтези', 'Научная фантастика (Hard Sci-Fi)', 'Space Opera',
+            'Постапокалипсис', 'Викторианская эпоха', 'Дикий Запад', 'Древний Египет',
+            'Феодальная Япония', 'Мифологическая Греция', 'Нуар', 'Ретрофутуризм',
+            '80-е/синтвейв', '90-е/ретро', 'Современность', 'Ближайшее будущее',
+            'Альтернативная история', 'Мифология славянская', 'Мифология скандинавская',
+            'Пиксель-арт (8-bit)', 'Пиксель-арт (16-bit)', 'Пиксель-арт (HD)',
+            'Воксельная графика', 'Low-poly (минималистичный)', 'Low-poly (детализированный)',
+            'Cel-shading (мультяшный)', 'Неоновый минимализм', 'Акварельный стиль',
+            'Комиксный стиль', 'Глитч-арт', 'Synthwave/Retrowave', 'Чёрно-белый нуар',
+            'Пастельные тона', 'Изометрический', 'ASCII-арт', 'Силуэтная графика',
+            'Витражный стиль', 'Оригами/бумажный мир', 'Фотографический реализм',
+            'Стилизованный реализм', 'Hand-drawn (рисованный)', 'Sketch style (карандашный)',
+            'Claymation (пластилиновый)', 'Papercraft (бумажный крафт)', 'Oil painting (масляная живопись)',
+            'Ukiyo-e (японская гравюра)', 'Art Deco', 'Bauhaus', 'Психоделический',
+            'Подводный мир', 'Облачное королевство', 'Внутри компьютера/сети',
+            'Микромир (жизнь насекомых)', 'Кондитерский мир (из сладостей)',
+            'Мир снов/кошмаров', 'Заброшенная космическая станция', 'Живые граффити',
+            'Мир часовых механизмов', 'Ледяная пустошь', 'Вулканический архипелаг',
+            'Джунгли на спине гигантского существа', 'Город в небе', 'Затонувший город',
+            'Кристальные пещеры', 'Мир теней и силуэтов', 'Пустыня с оазисами',
+            'Грибной лес', 'Биолюминесцентный мир', 'Мир внутри картины',
+            'Закулисье (Backrooms)', 'Бесконечный торговый центр', 'Поезд-мир',
+            'Космический корабль-город', 'Плавучий город на воде', 'Мир на дереве'
+        ];
+
+        const AUDIENCE = [
+            'Казуальные игроки (5-15 мин сессии)', 'Хардкорные геймеры (2+ часа)',
+            'Дети (6-12 лет)', 'Подростки (13-17 лет)', 'Взрослые (18+)',
+            'Образовательная аудитория', 'Ретро-геймеры (ностальгия)',
+            'Стримеры/контент-криейторы', 'Speedrunners', 'Completionists'
+        ];
+
+        const CORE_LOOPS = [
+            'Исследовать → Сражаться → Получать лут → Улучшаться → Снова исследовать',
+            'Войти в подземелье → Собрать ресурсы → Улучшить базу → Снова в подземелье (deeper)',
+            'Построить → Защитить от волн → Починить/улучшить → Следующая волна (сильнее)',
+            'Матч → Прокачка внутри матча → Мини-цель → Победа/Поражение → Мета-прогрессия',
+            'Принять решение → Исследовать последствия → Новые решения → Ветвление',
+            'Собрать ресурсы → Крафт → Торговля → Расширение → Конкуренция',
+            'Зайти в забег → Случайные улучшения → Босс → Смерть → Мета-апгрейд → Новый забег',
+            'Захват точки → Удержание → Ротация → Стратегическая победа',
+            'Познакомиться → Развить отношения → Конфликт/решение → Концовка',
+            'Наблюдать → Делать выводы → Применять → Решать загадку'
+        ];
+
+        const DIFFICULTY = [
+            'Казуальная (подсказки, чекпоинты частые)', 'Нормальная (баланс для большинства)',
+            'Хардкорная (мало чекпоинтов, требовательная)', 'Souls-like (вызов, смерть = обучение)',
+            'Адаптивная (подстраивается под игрока)', 'Доступная (много опций для людей с ограниченными возможностями)',
+            'Рандомная (зависит от RNG)', 'Пользовательская (игрок настраивает параметры)'
+        ];
+
+        const SCOPE = [
+            'Game Jam (48 часов, MVP)', 'Прототип (1-2 недели)',
+            'Мини-игра (1-2 месяца)', 'Инди-игра (6-12 месяцев)',
+            'Полноценная инди-игра (1-2 года)', 'Эпизодическая (релиз по главам)',
+            'Early Access (постоянное обновление)', 'DLC/Expansion'
+        ];
+
+        const MONETIZATION = [
+            'Бесплатная (open source / jam)', 'Premium (разовая покупка)',
+            'Freemium (бесплатно + косметика)', 'Free-to-play + Battle Pass',
+            'Подписка (Game Pass модель)', 'Реклама (ненавязчивая)',
+            'Donationware (плати сколько хочешь)', 'Kickstarter/crowdfunding'
+        ];
+
+        const AUDIO_DIRECTIONS = [
+            'Chiptune / 8-bit', 'Orchestral (кинематографический)', 'Ambient / Atmospheric',
+            'Electronic / Synth', 'Jazz / Blues', 'Rock / Metal',
+            'Folk / Ethnic', 'Lo-fi / Chill', 'Industrial / Noise',
+            'Procedural / Generative music', 'Retro (FM synthesis)',
+            'Cinematic hybrid (оркестр + электроника)', 'Minimalist (звуковой дизайн > музыка)',
+            'Adaptive / Dynamic (меняется от геймплея)', 'Silence как инструмент'
+        ];
+
+        const COLOR_PALETTES = [
+            'Монохромная (оттенки одного цвета)', 'Комплементарная (2 контрастных цвета)',
+            'Аналоговая (3 соседних цвета на круге)', 'Триадная (3 равноудалённых цвета)',
+            'Тёплая (красный, оранжевый, жёлтый)', 'Холодная (синий, зелёный, фиолетовый)',
+            'Неоновая (яркие на тёмном фоне)', 'Пастельная (приглушённые светлые)',
+            'Землистая (охра, зелёный, коричневый)', 'Кислотная (ультраяркие сочетания)',
+            'Desaturated (выцветшая, пост-апок)', 'High contrast (чёрное + белое + акцент)'
+        ];
+
+        const MOODS = [
+            'Мрачное и тревожное', 'Светлое и оптимистичное', 'Загадочное и таинственное',
+            'Агрессивное и напряжённое', 'Меланхоличное и задумчивое', 'Юмористическое и абсурдное',
+            'Эпическое и величественное', 'Уютное и расслабляющее', 'Параноидальное и клаустрофобное',
+            'Ностальгическое и тёплое', 'Медитативное и созерцательное', 'Безумное и хаотичное'
+        ];
+
+        const GAME_REFERENCES = [
+            'Hollow Knight (метроидвания, атмосфера)', 'Celeste (платформинг, нарратив)',
+            'Hades (рогалик, реиграбельность)', 'Dark Souls (сложность, лор)',
+            'Stardew Valley (уют, прогрессия)', 'Disco Elysium (нарратив, выборы)',
+            'Binding of Isaac (рогалик, билд-крафт)', 'Spelunky (процедурность, физика)',
+            'Portal (головоломки, юмор)', 'Undertale (мета, разрушение ожиданий)',
+            'Dead Cells (рогалик, комбат)', 'Outer Wilds (исследование, тайна)',
+            'Inscryption (мета-нарратив, слом четвёртой стены)', 'Returnal (рогалик 3D, bullet hell)',
+            'Slay the Spire (deck-builder)', 'Vampire Survivors (bullet heaven, билды)',
+            'Factorio (автоматизация, оптимизация)', 'Rimworld (симулятор, истории)'
+        ];
+
+        // ============================================
+        // UTILITY
+        // ============================================
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function pickN(arr, n) {
+            return shuffle(arr).slice(0, n);
+        }
+
+        // ============================================
+        // STATE
+        // ============================================
+
+        let history = [];
+        let currentResult = null;
+
+        try {
+            const saved = localStorage.getItem('gameforge_history');
+            if (saved) history = JSON.parse(saved);
+        } catch (e) {}
+
+        // ============================================
+        // GENERATION
+        // ============================================
+
+        function generate() {
+            const mechanicCount = parseInt(document.getElementById('mechanic-count').value);
+
+            const genre = pick(GENRES);
+            const style = pick(STYLES);
+            const mechanics = shuffle([...new Set(MECHANICS)]).slice(0, mechanicCount);
+            const audience = pick(AUDIENCE);
+            const coreLoop = pick(CORE_LOOPS);
+            const difficulty = pick(DIFFICULTY);
+            const scope = pick(SCOPE);
+            const monetization = pick(MONETIZATION);
+            const audioDirection = pick(AUDIO_DIRECTIONS);
+            const colorPalette = pick(COLOR_PALETTES);
+            const mood = pick(MOODS);
+            const references = pickN(GAME_REFERENCES, 3);
+
+            const detailLevel = document.getElementById('detail-level').value;
+            const promptStyle = document.getElementById('prompt-style').value;
+
+            const promptText = buildPrompt({
+                genre, style, mechanics, audience, coreLoop,
+                difficulty, scope, monetization, audioDirection,
+                colorPalette, mood, references, detailLevel, promptStyle
+            });
+
+            currentResult = {
+                genre, style, mechanics, audience, coreLoop,
+                difficulty, scope, monetization, audioDirection,
+                colorPalette, mood, references,
+                detailLevel, promptStyle, promptText,
+                timestamp: new Date().toISOString()
+            };
+
+            displayResult(currentResult);
+            addToHistory(currentResult);
+        }
+
+        function buildPrompt(data) {
+            const {
+                genre, style, mechanics, audience, coreLoop,
+                difficulty, scope, monetization, audioDirection,
+                colorPalette, mood, references, detailLevel, promptStyle
+            } = data;
+
+            let lines = [];
+
+            if (promptStyle === 'instruction') {
+                lines.push(`═══════════════════════════════════════════`);
+                lines.push(`  КОНЦЕПТ ИГРЫ — ТЕХНИЧЕСКОЕ ЗАДАНИЕ`);
+                lines.push(`═══════════════════════════════════════════\n`);
+                lines.push(`📋 ЖАНР: ${genre}`);
+                lines.push(`🎨 ВИЗУАЛЬНЫЙ СТИЛЬ: ${style}`);
+                lines.push(`🌍 НАСТРОЕНИЕ: ${mood}`);
+                lines.push(`🎨 ПАЛИТРА: ${colorPalette}\n`);
+                lines.push(`──── МЕХАНИКИ ────`);
+                mechanics.forEach((m, i) => lines.push(`  ${i + 1}. ${m}`));
+                lines.push('');
+                lines.push(`──── ОСНОВНОЙ ЦИКЛ ────`);
+                lines.push(`  ${coreLoop}\n`);
+                lines.push(`🎯 ЦЕЛЕВАЯ АУДИТОРИЯ: ${audience}\n`);
+
+                if (detailLevel === 'detailed') {
+                    lines.push(`═══════════════════════════════════════════`);
+                    lines.push(`  ПРОИЗВОДСТВО И ДИЗАЙН`);
+                    lines.push(`═══════════════════════════════════════════\n`);
+                    lines.push(`⚡ СЛОЖНОСТЬ: ${difficulty}`);
+                    lines.push(`📏 МАСШТАБ: ${scope}`);
+                    lines.push(`💰 МОНЕТИЗАЦИЯ: ${monetization}`);
+                    lines.push(`🔊 АУДИО: ${audioDirection}\n`);
+                    lines.push(`──── РЕФЕРЕНСЫ ────`);
+                    references.forEach(r => lines.push(`  • ${r}`));
+                    lines.push('');
+                }
+
+                lines.push(`═══════════════════════════════════════════`);
+                lines.push(`  ИНСТРУКЦИЯ ДЛЯ РЕАЛИЗАЦИИ`);
+                lines.push(`═══════════════════════════════════════════\n`);
+                lines.push(`Разработай полноценную играбельную игру по данной спецификации.`);
+                lines.push(`Игра должна быть полностью функциональной — с условием победы,`);
+                lines.push(`условием поражения, прогрессией и всеми указанными механиками.`);
+                lines.push(`Все механики должны быть реально реализованы и влиять на геймплей.`);
+                lines.push(`Визуальный стиль: ${style} (${mood}).`);
+                lines.push(`Сверх указанного добавлять только то, что необходимо для`);
+                lines.push(`работоспособности и играбельности.`);
+                lines.push(`Сгенерируй достаточно графики и контента для полноценного`);
+                lines.push(`игрового опыта.\n`);
+                lines.push(`⚠ ВАЖНО:`);
+                lines.push(`• Каждая механика должна быть протестирована`);
+                lines.push(`• Должен быть понятный UI/UX`);
+                lines.push(`• Звуковое сопровождение обязательно`);
+                lines.push(`• Игра должна работать стабильно без критических багов`);
+
+            } else if (promptStyle === 'document') {
+                lines.push(`# GAME DESIGN DOCUMENT: ${genre} × ${style}`);
+                lines.push('');
+                lines.push(`## 1. ОБЗОР`);
+                lines.push(`- **Жанр:** ${genre}`);
+                lines.push(`- **Визуальный стиль:** ${style}`);
+                lines.push(`- **Настроение:** ${mood}`);
+                lines.push(`- **Цветовая палитра:** ${colorPalette}`);
+                lines.push(`- **Целевая аудитория:** ${audience}`);
+                lines.push('');
+                lines.push(`## 2. КЛЮЧЕВЫЕ МЕХАНИКИ`);
+                mechanics.forEach((m, i) => lines.push(`${i + 1}. **${m}**`));
+                lines.push('');
+                lines.push(`## 3. CORE LOOP`);
+                lines.push(`${coreLoop}`);
+                lines.push('');
+                if (detailLevel !== 'basic') {
+                    lines.push(`## 4. ПРОДАКШН И ДИЗАЙН`);
+                    lines.push(`- Сложность: ${difficulty}`);
+                    lines.push(`- Масштаб: ${scope}`);
+                    lines.push(`- Монетизация: ${monetization}`);
+                    lines.push(`- Аудио: ${audioDirection}`);
+                    lines.push('');
+                }
+                if (detailLevel === 'detailed') {
+                    lines.push(`## 5. РЕФЕРЕНСЫ`);
+                    references.forEach(r => lines.push(`- ${r}`));
+                    lines.push('');
+                }
+                lines.push(`## ЗАДАЧА`);
+                lines.push(`Реализовать полноценную играбельную игру по данному документу.`);
+                lines.push(`Все механики обязательны к реализации. Стиль: ${style}.`);
+                lines.push(`Генерировать графику и контент для полноценного игрового опыта.`);
+
+            } else if (promptStyle === 'pitch') {
+                lines.push(`🎮 ПИТЧ: "${genre}" в стиле "${style}"`);
+                lines.push('');
+                lines.push(`Представьте себе ${genre.toLowerCase()}, который сочетает`);
+                lines.push(`атмосферу ${style.toLowerCase()} с уникальными механиками:`);
+                lines.push('');
+                mechanics.forEach(m => lines.push(`✨ ${m}`));
+                lines.push('');
+                lines.push(`🎯 Основной цикл: ${coreLoop}`);
+                lines.push(`🌟 Настроение: ${mood}`);
+                lines.push(`👥 Для аудитории: ${audience}`);
+                lines.push('');
+                if (detailLevel !== 'basic') {
+                    lines.push(`📏 Масштаб: ${scope}`);
+                    lines.push(`💰 Модель: ${monetization}`);
+                    lines.push(`⚡ Сложность: ${difficulty}`);
+                    lines.push(`🔊 Аудио: ${audioDirection}`);
+                }
+                lines.push('');
+                lines.push(`💡 Референсы: ${references.join(', ')}`);
+                lines.push('');
+                lines.push(`🔨 ЗАДАЧА: Реализовать полностью играбельный прототип с`);
+                lines.push(`указанными механиками, визуалом "${style}" и настроением "${mood}".`);
+            }
+
+            return lines.join('\n');
+        }
+
+        // ============================================
+        // DISPLAY
+        // ============================================
+
+        function displayResult(result) {
+            const section = document.getElementById('result-section');
+            const grid = document.getElementById('selections-grid');
+            const output = document.getElementById('prompt-output');
+
+            let selectionsHTML = '';
+            selectionsHTML += selItemHTML('genre', '🎮', result.genre, 'Жанр');
+            selectionsHTML += selItemHTML('style', '🎨', result.style, 'Стиль');
+            selectionsHTML += selItemHTML('mood', '🌍', result.mood, 'Настроение');
+            selectionsHTML += selItemHTML('palette', '🎨', result.colorPalette, 'Палитра');
+            result.mechanics.forEach((m, i) => {
+                selectionsHTML += selItemHTML('mechanic', '⚙️', m, `Механика ${i + 1}`, i * 0.05);
+            });
+            selectionsHTML += selItemHTML('loop', '🔄', result.coreLoop, 'Core Loop');
+            selectionsHTML += selItemHTML('audience', '🎯', result.audience, 'Аудитория');
+            selectionsHTML += selItemHTML('audio', '🔊', result.audioDirection, 'Аудио');
+
+            grid.innerHTML = selectionsHTML;
+            output.innerHTML = highlightPrompt(result.promptText);
+            section.classList.add('visible');
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function selItemHTML(iconClass, emoji, value, label, delay) {
+            const delayStyle = delay ? `animation-delay: ${delay}s` : '';
+            return `<div class="selection-item" style="${delayStyle}">
+                <div class="icon ${iconClass}">${emoji}</div>
+                <div class="info">
+                    <span class="label">${label}</span>
+                    <span class="value" title="${value}">${value}</span>
+                </div>
+            </div>`;
+        }
+
+        function highlightPrompt(text) {
+            let html = text.replace(/═+|─+/g, '<span class="section-header">$&</span>');
+            MECHANICS.forEach(m => {
+                if (html.includes(m)) {
+                    html = html.replace(new RegExp(m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), `<span class="mechanic-tag">${m}</span>`);
+                }
+            });
+            return html;
+        }
+
+        // ============================================
+        // HISTORY
+        // ============================================
+
+        function addToHistory(result) {
+            history.unshift({
+                genre: result.genre,
+                style: result.style,
+                mechanics: result.mechanics,
+                timestamp: result.timestamp,
+                promptText: result.promptText
+            });
+            if (history.length > 20) history.pop();
+            try { localStorage.setItem('gameforge_history', JSON.stringify(history)); } catch (e) {}
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            if (history.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-muted); font-size: 0.8rem;">Здесь появятся ваши предыдущие генерации</p>';
+                return;
+            }
+            list.innerHTML = history.map((item, i) => {
+                const date = new Date(item.timestamp);
+                const timeStr = date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                const dateStr = date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+                const mechPreview = item.mechanics.slice(0, 2).join(', ') + (item.mechanics.length > 2 ? '...' : '');
+                return `<div class="history-item" onclick="loadFromHistory(${i})">
+                    <div class="summary"><strong>${item.genre}</strong> × ${item.style} — ${mechPreview}</div>
+                    <span class="time">${dateStr} ${timeStr}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function loadFromHistory(index) {
+            const item = history[index];
+            if (!item || !item.promptText) return;
+            document.getElementById('prompt-output').innerHTML = highlightPrompt(item.promptText);
+            const section = document.getElementById('result-section');
+            section.classList.add('visible');
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ============================================
+        // EVENTS
+        // ============================================
+
+        document.getElementById('mechanic-count').addEventListener('input', function() {
+            document.getElementById('mechanic-count-val').textContent = this.value;
+        });
+
+        document.getElementById('btn-generate').addEventListener('click', function() {
+            this.disabled = true;
+            this.classList.add('generating');
+            setTimeout(() => {
+                generate();
+                this.disabled = false;
+                this.classList.remove('generating');
+            }, 600);
+        });
+
+        document.getElementById('btn-copy').addEventListener('click', async function() {
+            if (!currentResult) return;
+            try {
+                await navigator.clipboard.writeText(currentResult.promptText);
+                this.textContent = '✅ Скопировано!';
+                this.classList.add('success');
+                setTimeout(() => { this.textContent = '📋 Копировать'; this.classList.remove('success'); }, 2000);
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = currentResult.promptText;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                this.textContent = '✅ Скопировано!';
+                this.classList.add('success');
+                setTimeout(() => { this.textContent = '📋 Копировать'; this.classList.remove('success'); }, 2000);
+            }
+        });
+
+        document.getElementById('btn-download').addEventListener('click', function() {
+            if (!currentResult) return;
+            const blob = new Blob([currentResult.promptText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `game-concept-${currentResult.genre.replace(/\s/g, '-')}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('btn-reroll').addEventListener('click', function() {
+            document.getElementById('btn-generate').click();
+        });
+
+        renderHistory();
+    </script>
+</body>
+</html>
